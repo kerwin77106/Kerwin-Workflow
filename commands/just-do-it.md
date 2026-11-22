@@ -17,6 +17,26 @@ Phase 4: 最終報告
 
 ---
 
+## 模型分工（預設：Sonnet 寫、Opus 審）
+
+每次呼叫 Agent 工具都要明確帶 `model` 參數，依下表決定：
+
+| 步驟 | `model` | 理由 |
+|------|---------|------|
+| Phase 2 一般 chunk 實作 | `"sonnet"` | 照 spec 寫程式，用量最大，不需深度推理 |
+| Phase 2 整合 chunk（最後一批、要讀全部 chunk 回報做跨 chunk 收尾的那個） | `"opus"` | 要判斷跨 chunk 衝突與介面不一致 |
+| 3-0 契約核對的 fix agent | `"sonnet"` | 只改命名與簽名 |
+| 3-1 Code Review、修正後的複審 | `"opus"` | 品質與安全把關靠這一步 |
+| 3-3 Fix agent（Review 意見或測試失敗） | `"sonnet"` | Review 已寫明修法，照做即可 |
+| Spec 產生、計畫分析等主線自己做的事 | 不派 agent | 主線本身的模型 |
+
+- **覆寫**：使用者參數含「全部用 opus」→ 所有 agent 用 `"opus"`；含「全部用 sonnet」→ 所有 agent 用 `"sonnet"`（Review 仍建議 opus，報告中註明已覆寫）。
+- **升級規則**：同一個 chunk 由 Sonnet 重派一次仍失敗，第二次重派改用 `"opus"`；同一問題 Sonnet fix agent 修過一輪複審仍 NEEDS_FIX，下一輪改用 `"opus"`。
+- **給 Sonnet 的 prompt 要更完整**：Sonnet 較容易漏掉 spec 沒寫明的隱含規則（專案 CLAUDE.md 的禁止事項、命名前綴、換行規則、不可用的 API）。派 Sonnet 時在執行要求裡逐條列出專案 CLAUDE.md 與前面 chunk 回報中的「隱含規則」，不要只說「遵守專案規則」。
+- 最終報告的「執行結果」每個 chunk 標註使用的模型（例：`Chunk 3: API 實作 — 5 個檔案（sonnet）`）。
+
+---
+
 ## `--tdd` 模式（選用）
 
 參數含 `--tdd` 時啟用。沒有帶參數就是一般模式，以下全部不適用。
@@ -214,7 +234,7 @@ DTO_CLASS / API_ENDPOINT / FUNCTION_SIGNATURE / DATA_MODEL。
 
 ### 2-2 Spawn Subagents
 
-**每個 chunk 各 spawn 一個 `general-purpose` subagent**，同一批次的 agents 同時送出（並行）。
+**每個 chunk 各 spawn 一個 `general-purpose` subagent**，同一批次的 agents 同時送出（並行）。`model` 依「模型分工」：一般 chunk `"sonnet"`，整合 chunk `"opus"`。
 
 每個 subagent 的 prompt 結構：
 
@@ -294,7 +314,7 @@ DTO_CLASS / API_ENDPOINT / FUNCTION_SIGNATURE / DATA_MODEL。
 
 **不符處理（核對→修正→重核迴圈）：**
 
-spawn 一個 fix agent（**同步執行，`run_in_background: false`**，循序步驟無並行需求），prompt：
+spawn 一個 fix agent（**同步執行，`run_in_background: false`**，`model: "sonnet"`，循序步驟無並行需求），prompt：
 
 ```
 你是一個 Fix agent，以下實作偏離了 spec 的介面契約，請修正：
@@ -328,7 +348,7 @@ spawn 一個 fix agent（**同步執行，`run_in_background: false`**，循序�
 
 ### 3-1 Code Review
 
-Spawn 一個 `general-purpose` review agent。**必須同步執行（`run_in_background: false`）、不取名字**——Agent 工具的回傳值就是審查報告，同步執行讓報告送達成為原子操作。
+Spawn 一個 `general-purpose` review agent，`model: "opus"`。**必須同步執行（`run_in_background: false`）、不取名字**——Agent 工具的回傳值就是審查報告，同步執行讓報告送達成為原子操作。
 
 > 為什麼強制同步（2026-07-29 實際踩坑）：review agent 曾被背景執行＋SendMessage 輪詢，結果它做完的完整 NEEDS_FIX 報告只留在自己的 transcript 裡，orchestrator 只收到兩次 idle 空通知，17 分鐘的驗證全部作廢、review 被重做一遍。review 是單線步驟，同步執行沒有任何代價。
 
@@ -404,7 +424,7 @@ NEEDS_FIX
 
 **若 Code Review 回傳 NEEDS_FIX：**
 
-spawn 一個 fix agent（同步執行，`run_in_background: false`）處理所有列出的問題：
+spawn 一個 fix agent（同步執行，`run_in_background: false`，`model: "sonnet"`；依升級規則可能改 `"opus"`）處理所有列出的問題：
 
 ```
 你是一個 Fix agent，根據以下 Code Review 意見進行修正。
@@ -422,7 +442,7 @@ Review 意見：
 
 **若測試失敗：**
 
-spawn 一個 fix agent（同步執行，`run_in_background: false`）修復失敗的測試：
+spawn 一個 fix agent（同步執行，`run_in_background: false`，`model: "sonnet"`；依升級規則可能改 `"opus"`）修復失敗的測試：
 
 ```
 你是一個 Fix agent，以下測試執行失敗，請修復：
