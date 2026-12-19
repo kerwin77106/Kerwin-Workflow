@@ -139,7 +139,7 @@ Phase 4: 最終報告
 
 ### 1-3 重新生成 Spec（僅在未偵測到 spec 時執行）
 
-**覆寫保護**：若當前目錄已有 `just-do-it-spec.md`，先將舊檔歸檔到 `docs/specs/just-do-it-spec-{YYYY-MM-DD}-{舊任務slug}.md`（目錄不存在就建立），再寫新檔。上一輪的規格是歷史紀錄，不可無聲覆寫。
+**覆寫保護**：若當前目錄已有 `just-do-it-spec.md`，先將舊檔歸檔到 `docs/specs/_archive/just-do-it-spec-{YYYY-MM-DD}-{舊任務slug}.md`（目錄不存在就建立），再寫新檔。上一輪的規格是歷史紀錄，不可無聲覆寫。歸檔資料夾**不進版控**（見注意事項「版控歸屬」）。
 
 讀取專案上下文：
 1. 偵測技術棧（依序讀取：`package.json` / `pom.xml` / `build.gradle` / `pyproject.toml` / `requirements.txt` / `*.csproj` / `CLAUDE.md`）
@@ -523,4 +523,5 @@ spawn 一個 fix agent（同步執行，`run_in_background: false`，`model: "so
 - **spec 檔案路徑**：`just-do-it-spec.md` 放在執行 skill 時的當前工作目錄；寫檔前若已存在，先歸檔（見 1-3 覆寫保護）
 - **兩層門檻，管不同層**：整個任務 ≤3 個檔案 → 根本不進本 skill，直接做（全域 CLAUDE.md 路由層）；進了本 skill 之後，單一 chunk ≤1 個檔案且 ≤30 行 → 主線直接做，不 spawn subagent（chunk 層）
 - **`.just-do-it/` 是暫存目錄**：回報檔用完即棄，結束時提示使用者可刪除
-- **版控歸屬**：`.just-do-it/` 與 `just-do-it-spec.md` 加入 `.gitignore`（單次任務暫存物）；`CONTEXT.md`、`INTERFACES.md`、`docs/specs/` 則應進版控（長存知識資產）。首次遇到未設定的專案時一併處理並告知使用者
+- **完工歸檔**：Phase 4 報告後，把 `just-do-it-spec.md` 移到 `docs/specs/_archive/just-do-it-spec-{YYYY-MM-DD}-{slug}.md`（本機保存、不進版控）。長期要留的內容不靠這份 spec：介面與已知落差寫進 `INTERFACES.md`、之後要做或待決定的事寫進 `TODO.md`、決策與踩坑交給 `/kb-capture`、改了什麼寫在 commit message。`INTERFACES.md`／`TODO.md` 不要寫「施工規格見 `docs/specs/...`」這種會失效的路徑
+- **版控歸屬**：`.just-do-it/`、`just-do-it-spec.md`、`docs/specs/_archive/` 加入 `.gitignore`（單次任務的施工單與暫存物）；`CONTEXT.md`、`INTERFACES.md` 與 `docs/specs/` 底下的設計文件、需求規格則進版控（長存知識資產）。需求規格完工、待辦都轉進 `TODO.md` 後就從 `docs/specs/` 移除（git 歷史仍在），設計文件完工後把檔頭狀態改成「已實作」。首次遇到未設定的專案時一併處理並告知使用者

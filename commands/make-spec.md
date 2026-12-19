@@ -153,7 +153,7 @@ _Avoid_: LeaveApplication, AbsenceForm, 假勤申請
 
 寫入 `just-do-it-spec.md`（當前目錄）。**格式必須命中 /just-do-it 的「路徑 A：完整 Spec」判定**（有具體檔案路徑 + 驗收條件），讓它直接跳 Phase 2 並行執行，不重跑 spec 生成。
 
-**覆寫保護**：該檔已存在（上一輪任務的規格）→ 先歸檔到 `docs/specs/just-do-it-spec-{YYYY-MM-DD}-{舊slug}.md` 再寫新檔，不無聲覆寫。
+**覆寫保護**：該檔已存在（上一輪任務的規格）→ 先歸檔到 `docs/specs/_archive/just-do-it-spec-{YYYY-MM-DD}-{舊slug}.md` 再寫新檔，不無聲覆寫（`_archive/` 不進版控）。
 
 ```markdown
 # [任務名稱] — Just Do It Spec
@@ -251,8 +251,8 @@ _Avoid_: LeaveApplication, AbsenceForm, 假勤申請
 ```
 
 **版控歸屬**（首次建立時一併處理，並告知使用者）：
-- 進版控：`CONTEXT.md`、`INTERFACES.md`、`docs/specs/`（長存知識資產，團隊與未來的自己都要看）
-- 加入 `.gitignore`：`just-do-it-spec.md`、`.just-do-it/`（單次任務的暫存物，用完即棄）
+- 進版控：`CONTEXT.md`、`INTERFACES.md`、`docs/specs/` 底下的設計文件與需求規格（長存知識資產，團隊與未來的自己都要看）
+- 加入 `.gitignore`：`just-do-it-spec.md`、`.just-do-it/`、`docs/specs/_archive/`（單次任務的施工單與暫存物；完工後本機保存即可，不進 repo）
 
 ---
 
@@ -273,7 +273,7 @@ _Avoid_: LeaveApplication, AbsenceForm, 假勤申請
 
 5. **施工中新增的契約**：台帳沒有、但施工確認需要的介面（常見於共用基礎設施），補進台帳並註明「施工中發現的契約缺口，spec 未認領」，同時走 lesson 捕捉。
 6. 若本次施工暴露了 spec 缺陷 → 走 lesson 捕捉（見下）
-7. **歸檔 spec**：台帳全部翻成「已實作」後，把 `just-do-it-spec.md` 歸檔到 `docs/specs/just-do-it-spec-{YYYY-MM-DD}-{slug}.md`——任務完工就是施工單的生命終點，不必留一份過期 spec 在專案根目錄等下次被覆寫。順帶提示使用者 `.just-do-it/` 的 report 檔可以刪了。
+7. **歸檔 spec**：台帳全部翻成「已實作」後，把 `just-do-it-spec.md` 移到 `docs/specs/_archive/just-do-it-spec-{YYYY-MM-DD}-{slug}.md`（本機保存、不進版控）——任務完工就是施工單的生命終點，長期要留的內容已在台帳、`INTERFACES.md`、`TODO.md` 與 commit message。台帳與文件不要引用施工單路徑。順帶提示使用者 `.just-do-it/` 的 report 檔可以刪了。
 
 ## spec-lessons.md — 教訓庫
 
