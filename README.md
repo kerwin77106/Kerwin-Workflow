@@ -8,16 +8,18 @@
    /make-spec ──────────┬─ 出口 A → just-do-it-spec.md ─→ /just-do-it（並行 subagent 施工）
    （契約表確認閘門）     └─ 出口 B → SA 規格文件（客戶導讀／工程師規劃）
         ↓                                    ↓
-   寫入知識資產                        /make-spec --close
-   （CONTEXT.md／INTERFACES.md）       （回寫台帳＋捕捉教訓）
+   寫入知識資產                        驗收全過 → 自動回寫台帳（差異列入報告）
+   （CONTEXT.md／INTERFACES.md）       自動回寫被跳過 → /make-spec --close
 ```
 
 ## 指令
 
 | 指令 | 職能 |
 |------|------|
-| `/make-spec` | 規格精煉器。把討論結論精煉成介面契約鎖死的施工規格（出口 A）或 SA 文件（出口 B `--sa`）；`--close` 完工回寫台帳 |
-| `/just-do-it` | 全自動施工。讀 spec → 拆 chunk → 並行 subagent → Code Review + 測試驗收 |
+| `/make-spec` | 規格精煉器。把討論結論精煉成介面契約鎖死的施工規格（出口 A）或 SA 文件（出口 B `--sa`）；`--close` 手動回寫台帳 |
+| `/just-do-it` | 全自動施工。讀 spec → 拆 chunk → 並行 subagent → 契約核對 + Code Review + 測試驗收 → 自動回寫台帳 |
+
+兩支指令共用的 spec 格式（範本、切分規則、歸檔、版控歸屬）只寫在 `shared/spec-format.md`。
 
 ## 三層知識棧
 
@@ -31,9 +33,7 @@
 
 ## 安裝
 
-```powershell
-Copy-Item .\commands\*.md "$env:USERPROFILE\.claude\commands\" -Force
-```
+用捷徑（symlink）安裝，改 repo 立即生效。指令見 `CLAUDE.md` 的「Source of Truth 規範」；不要用 `Copy-Item` 複製。
 
 ## 設計沿革
 
